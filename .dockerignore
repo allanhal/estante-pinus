@@ -1,0 +1,11 @@
+.git
+dist
+node_modules
+torrent
+readme.md
+.env*
+.vercel
+.vscode
+.claude
+*.tar.gz
+.DS_Store

@@ -49,3 +49,6 @@ Desktop.ini
 # vercel / netlify
 .vercel
 .netlify
+
+# deploy tarball
+*.tar.gz
