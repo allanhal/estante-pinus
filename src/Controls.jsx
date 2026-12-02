@@ -121,6 +121,15 @@ const Controls = ({
     (sum, item) => sum + (item.comprimento * item.quantidade) / 100,
     0
   );
+  // Peças de mesmo comprimento somadas: é assim que se corta (e confere) na serra.
+  const totalsByLength = Object.values(
+    billOfMaterials.reduce((acc, { nome, comprimento, quantidade }) => {
+      acc[comprimento] ??= { comprimento, quantidade: 0, nomes: [] };
+      acc[comprimento].quantidade += quantidade;
+      acc[comprimento].nomes.push(`${nome} (${quantidade})`);
+      return acc;
+    }, {})
+  ).sort((a, b) => b.comprimento - a.comprimento);
 
   return (
     <div className="space-y-10 pb-20 lg:pb-0">
@@ -341,6 +350,26 @@ const Controls = ({
                     <td className="py-2 px-3 text-amber-900 dark:text-amber-400 font-medium">{item.nome}</td>
                     <td className="py-2 px-3 text-right text-amber-900/70 dark:text-amber-400/70">{item.comprimento}cm</td>
                     <td className="py-2 px-3 text-right text-amber-900/70 dark:text-amber-400/70">{item.quantidade}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-amber-900/10 dark:border-stone-700/30">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-amber-900/50 dark:text-amber-500/50 uppercase text-xs tracking-widest">
+                  <th className="py-2 px-3 font-bold">Total por comprimento</th>
+                  <th className="py-2 px-3 font-bold text-right">Comprimento</th>
+                  <th className="py-2 px-3 font-bold text-right">Quantidade</th>
+                </tr>
+              </thead>
+              <tbody>
+                {totalsByLength.map(({ comprimento, quantidade, nomes }) => (
+                  <tr key={comprimento} className="border-t border-amber-900/5 dark:border-stone-700/30">
+                    <td className="py-2 px-3 text-amber-900/70 dark:text-amber-400/70">{nomes.join(" + ")}</td>
+                    <td className="py-2 px-3 text-right text-amber-900 dark:text-amber-400 font-medium">{comprimento}cm</td>
+                    <td className="py-2 px-3 text-right text-amber-900 dark:text-amber-400 font-bold">{quantidade}</td>
                   </tr>
                 ))}
               </tbody>
