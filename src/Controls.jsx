@@ -20,6 +20,7 @@ import {
   RIPA_LARGURA,
   calculateBillOfMaterials,
   getNumPrateleiras,
+  getVaoReal,
   ALTURA_MINIMA_PRATELEIRA,
 } from "./App";
 import { useEffect, useState } from "react";
@@ -77,6 +78,7 @@ const Controls = ({
   // Múltiplo de 5 para o range (que anda de 5 em 5 a partir do min) cair em
   // 90, não em 89.
   const alturaMinima = ALTURA_MINIMA_PRATELEIRA;
+  const vaoReal = getVaoReal({ height, spacePerShelf });
 
   useEffect(() => {
     setShelves(getNumPrateleiras({ height, spacePerShelf, reforcada }));
@@ -294,6 +296,12 @@ const Controls = ({
             onChange={(e) => setSpacePerShelf(Number(e.target.value))}
             className="w-full"
           />
+          {vaoReal !== null && Math.abs(vaoReal - spacePerShelf) > 0.05 && (
+            <p className="text-xs font-medium text-amber-900/50 dark:text-amber-500/50">
+              Vão entre prateleiras: {vaoReal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}cm
+              (todos iguais, para a altura fechar)
+            </p>
+          )}
         </div>
 
         {/* Leg Orientation */}

@@ -38,26 +38,32 @@ const DISTANCIA_ENTRE_PRATELEIRAS = 20; // Distância entre as prateleiras
 const ESPACO_POR_PRATELEIRA_MINIMO = 10;
 const ESPACO_POR_PRATELEIRA_MAXIMO = 50;
 
-// A prateleira de cima fica rente ao topo das pernas e as demais descem a
-// cada espaçamento. A de baixo pode ficar perto do chão: o tampo dela a pelo
-// menos ALTURA_MINIMA_PRATELEIRA do piso. Na reforçada isso deixa a viga de
-// baixo 2cm acima do chão (2 + travessa 2 + viga 4 + ripa 2 = 10).
+// Tampo da prateleira de baixo a pelo menos isso do piso. Na reforçada isso
+// deixa a viga de baixo 2cm acima do chão (2 + travessa 2 + viga 4 + ripa 2 = 10).
 export const ALTURA_MINIMA_PRATELEIRA = 10;
 
-// Altura (do chão) do tampo de cada prateleira, de baixo para cima. Desce do
-// topo a cada espaçamento enquanto não passar do mínimo; se a última ainda
-// ficou a mais de 20cm do chão, entra mais uma no mínimo (mais perto da de
-// cima que o espaçamento), para não deixar perna solta embaixo.
+// A prateleira de baixo fica com o tampo entre ALTURA_MINIMA_PRATELEIRA e
+// ALTURA_MAXIMA_PRIMEIRA_PRATELEIRA do chão, para não deixar perna solta.
+const ALTURA_MAXIMA_PRIMEIRA_PRATELEIRA = 20;
+
+// Altura (do chão) do tampo de cada prateleira, de baixo para cima. A de cima
+// fica rente ao topo das pernas e os vãos são todos iguais. O espaçamento
+// escolhido é o vão máximo: se ele cabe exato com a de baixo entre 10 e 20cm
+// do chão, é usado como está; senão a de baixo vai para 10cm e os vãos
+// diminuem um pouco, divididos por igual.
 export const getNiveisPrateleiras = ({ height, spacePerShelf }) => {
-  const niveis = [];
-  for (let nivel = height; nivel >= ALTURA_MINIMA_PRATELEIRA; nivel -= spacePerShelf) {
-    niveis.unshift(nivel);
-  }
-  if (niveis.length === 0) return [height];
-  if (niveis[0] - ALTURA_MINIMA_PRATELEIRA > ESPACO_POR_PRATELEIRA_MINIMO) {
-    niveis.unshift(ALTURA_MINIMA_PRATELEIRA);
-  }
-  return niveis;
+  const vaos = Math.max(Math.ceil((height - ALTURA_MAXIMA_PRIMEIRA_PRATELEIRA) / spacePerShelf), 0);
+  if (vaos === 0) return [height];
+
+  const cabeExato = vaos * spacePerShelf <= height - ALTURA_MINIMA_PRATELEIRA;
+  const vao = cabeExato ? spacePerShelf : (height - ALTURA_MINIMA_PRATELEIRA) / vaos;
+  return Array.from({ length: vaos + 1 }, (_, i) => height - (vaos - i) * vao);
+};
+
+// Vão real entre prateleiras (pode ser menor que o espaçamento escolhido).
+export const getVaoReal = (params) => {
+  const niveis = getNiveisPrateleiras(params);
+  return niveis.length > 1 ? niveis[1] - niveis[0] : null;
 };
 
 export const getNumPrateleiras = (params) => getNiveisPrateleiras(params).length;
