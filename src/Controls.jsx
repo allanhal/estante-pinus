@@ -20,6 +20,7 @@ import {
   RIPA_LARGURA,
   calculateBillOfMaterials,
   getNumPrateleiras,
+  ALTURA_MINIMA_PRATELEIRA,
 } from "./App";
 import { useEffect, useState } from "react";
 import PlanoDeCorte from "./PlanoDeCorte";
@@ -73,9 +74,9 @@ const Controls = ({
     Math.floor(depth / RIPA_LARGURA)
   );
   const [isSummarizing, setIsSummarizing] = useState(false);
-  // Mesma altura mínima nas duas estantes; múltiplo de 5 para o range
-  // (que anda de 5 em 5 a partir do min) cair em 90, não em 89.
-  const alturaMinima = 10;
+  // Múltiplo de 5 para o range (que anda de 5 em 5 a partir do min) cair em
+  // 90, não em 89.
+  const alturaMinima = ALTURA_MINIMA_PRATELEIRA;
 
   useEffect(() => {
     setShelves(getNumPrateleiras({ height, spacePerShelf, reforcada }));

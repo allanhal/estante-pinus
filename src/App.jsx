@@ -38,21 +38,15 @@ const DISTANCIA_ENTRE_PRATELEIRAS = 20; // Distância entre as prateleiras
 const ESPACO_POR_PRATELEIRA_MINIMO = 10;
 const ESPACO_POR_PRATELEIRA_MAXIMO = 50;
 
-// Na reforçada a primeira prateleira fica rente ao chão (a viga de baixo fica
-// só esse vão acima do piso), o que deixa a estante mais estável.
-const VAO_CHAO_REFORCADA = 2;
+// A prateleira de cima fica rente ao topo das pernas e as demais descem a
+// cada espaçamento. A de baixo pode ficar perto do chão: o tampo dela a pelo
+// menos ALTURA_MINIMA_PRATELEIRA do piso. Na reforçada isso deixa a viga de
+// baixo 2cm acima do chão (2 + travessa 2 + viga 4 + ripa 2 = 10).
+export const ALTURA_MINIMA_PRATELEIRA = 10;
 
-// Distância do chão (pé da perna) até a primeira prateleira.
-export const getAlturaPrimeiraPrateleira = (spacePerShelf, reforcada) =>
-  reforcada ? VAO_CHAO_REFORCADA + RIPA_ALTURA * 1.5 + RIPA_LARGURA : spacePerShelf;
-
-// Quantas prateleiras cabem: a primeira na altura acima e as demais a cada
-// espaçamento, sem passar do topo das pernas.
-export const getNumPrateleiras = ({ height, spacePerShelf, reforcada }) =>
-  Math.max(
-    Math.floor((height - getAlturaPrimeiraPrateleira(spacePerShelf, reforcada)) / spacePerShelf) + 1,
-    1
-  );
+// Quantas prateleiras cabem descendo do topo sem passar do mínimo acima.
+export const getNumPrateleiras = ({ height, spacePerShelf }) =>
+  Math.max(Math.floor((height - ALTURA_MINIMA_PRATELEIRA) / spacePerShelf) + 1, 1);
 
 export const getNumApoiosCentrais = (width) =>
   Math.max(Math.ceil(width / SPAN_MAXIMO) - 1, 0);
