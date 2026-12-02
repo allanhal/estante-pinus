@@ -5,6 +5,7 @@ import SceneInit from "./lib/SceneInit";
 import {
   RIPA_ALTURA,
   RIPA_LARGURA,
+  getNiveisPrateleiras,
   getNumApoiosCentrais,
 } from "./App";
 
@@ -120,10 +121,11 @@ function Shelf3D({
     };
 
     const numApoiosCentrais = getNumApoiosCentrais(width);
-    // Prateleira 0 fica em y = 0; o pé das pernas fica alturaBase abaixo.
-    // As pernas terminam rente à face de cima das ripas da última prateleira:
-    // a base é o que sobra da altura depois de empilhar as prateleiras.
-    const alturaBase = height - RIPA_ALTURA / 2 - (shelves - 1) * spacePerShelf;
+    // Prateleira 0 fica em y = 0 (centro das ripas); o pé das pernas fica
+    // alturaBase abaixo. As pernas terminam rente ao tampo da última.
+    const niveis = getNiveisPrateleiras({ height, spacePerShelf });
+    const alturaBase = niveis[0] - RIPA_ALTURA / 2;
+    const yAndar = (andar) => niveis[andar] - niveis[0];
     const apoiosZ = Array.from({ length: numApoiosCentrais }, (_, index) => {
       const i = index + 1;
       return -width / 2 + (width * i) / (numApoiosCentrais + 1);
@@ -154,11 +156,11 @@ function Shelf3D({
       const geometry = new THREE.BoxGeometry(depth, RIPA_ALTURA, RIPA_LARGURA);
       const z = width / 2 - RIPA_LARGURA;
 
-      addMeshWithEdges(geometry, [0, -RIPA_ALTURA + andar * spacePerShelf, z]);
-      addMeshWithEdges(geometry, [0, -RIPA_ALTURA + andar * spacePerShelf, -z]);
+      addMeshWithEdges(geometry, [0, -RIPA_ALTURA + yAndar(andar), z]);
+      addMeshWithEdges(geometry, [0, -RIPA_ALTURA + yAndar(andar), -z]);
 
       apoiosZ.forEach((apoioZ) => {
-        addMeshWithEdges(geometry, [0, -RIPA_ALTURA + andar * spacePerShelf, apoioZ]);
+        addMeshWithEdges(geometry, [0, -RIPA_ALTURA + yAndar(andar), apoioZ]);
       });
     };
 
@@ -192,11 +194,11 @@ function Shelf3D({
       const usableGap = Math.max(depth - slatsPerShelf * RIPA_LARGURA, 0);
       const gap = slatsPerShelf > 1 ? usableGap / (slatsPerShelf - 1) : 0;
 
-      for (let shelfIndex = 0; shelfIndex < shelves; shelfIndex += 1) {
+      for (let shelfIndex = 0; shelfIndex < niveis.length; shelfIndex += 1) {
         for (let slatIndex = 0; slatIndex < slatsPerShelf; slatIndex += 1) {
           addMeshWithEdges(geometry, [
             -depth / 2 + RIPA_LARGURA / 2 + slatIndex * (gap + RIPA_LARGURA),
-            shelfIndex * spacePerShelf,
+            yAndar(shelfIndex),
             0,
           ]);
         }
@@ -215,13 +217,13 @@ function Shelf3D({
       const bordas = [-width / 2, ...apoiosZ, width / 2];
       const meiosZ = bordas.slice(1).map((z, i) => (bordas[i] + z) / 2);
 
-      for (let andar = 0; andar < shelves; andar += 1) {
-        const y = andar * spacePerShelf - RIPA_ALTURA * 1.5 - RIPA_LARGURA / 2;
+      for (let andar = 0; andar < niveis.length; andar += 1) {
+        const y = yAndar(andar) - RIPA_ALTURA * 1.5 - RIPA_LARGURA / 2;
         addMeshWithEdges(vigaGeometry, [x, y, 0]);
         addMeshWithEdges(vigaGeometry, [-x, y, 0]);
 
         meiosZ.forEach((z) => {
-          addMeshWithEdges(travessaGeometry, [0, -RIPA_ALTURA + andar * spacePerShelf, z]);
+          addMeshWithEdges(travessaGeometry, [0, -RIPA_ALTURA + yAndar(andar), z]);
         });
       }
     };

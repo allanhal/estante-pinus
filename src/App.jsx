@@ -44,9 +44,23 @@ const ESPACO_POR_PRATELEIRA_MAXIMO = 50;
 // baixo 2cm acima do chão (2 + travessa 2 + viga 4 + ripa 2 = 10).
 export const ALTURA_MINIMA_PRATELEIRA = 10;
 
-// Quantas prateleiras cabem descendo do topo sem passar do mínimo acima.
-export const getNumPrateleiras = ({ height, spacePerShelf }) =>
-  Math.max(Math.floor((height - ALTURA_MINIMA_PRATELEIRA) / spacePerShelf) + 1, 1);
+// Altura (do chão) do tampo de cada prateleira, de baixo para cima. Desce do
+// topo a cada espaçamento enquanto não passar do mínimo; se a última ainda
+// ficou a mais de 20cm do chão, entra mais uma no mínimo (mais perto da de
+// cima que o espaçamento), para não deixar perna solta embaixo.
+export const getNiveisPrateleiras = ({ height, spacePerShelf }) => {
+  const niveis = [];
+  for (let nivel = height; nivel >= ALTURA_MINIMA_PRATELEIRA; nivel -= spacePerShelf) {
+    niveis.unshift(nivel);
+  }
+  if (niveis.length === 0) return [height];
+  if (niveis[0] - ALTURA_MINIMA_PRATELEIRA > ESPACO_POR_PRATELEIRA_MINIMO) {
+    niveis.unshift(ALTURA_MINIMA_PRATELEIRA);
+  }
+  return niveis;
+};
+
+export const getNumPrateleiras = (params) => getNiveisPrateleiras(params).length;
 
 export const getNumApoiosCentrais = (width) =>
   Math.max(Math.ceil(width / SPAN_MAXIMO) - 1, 0);
