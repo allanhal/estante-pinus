@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import SceneInit from "./lib/SceneInit";
+import { DIM_MATERIAL, useDimColor } from "./lib/dimMaterial";
 import { RIPA_ALTURA, RIPA_LARGURA } from "./App";
 import { ESPESSURA, LARGURA_PECA, getSupportRun } from "./ripa";
 
@@ -18,7 +19,6 @@ const SUPPORT_MATERIAL = new THREE.MeshStandardMaterial({
 });
 
 const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: 0x1a0a03 });
-const DIM_MATERIAL = new THREE.MeshBasicMaterial({ color: 0x444444 });
 const SHARED_MATERIALS = [WOOD_MATERIAL, SUPPORT_MATERIAL, EDGE_MATERIAL, DIM_MATERIAL];
 
 const disposeObject = (object) => {
@@ -54,6 +54,7 @@ function PrateleiraMaoFrancesa3D({
   const sceneRef = useRef(null);
   const modelGroupRef = useRef(null);
   const exportHandlerRef = useRef(null);
+  useDimColor(sceneRef);
 
   useEffect(() => {
     if (sceneRef.current) {

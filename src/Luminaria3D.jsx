@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import SceneInit from "./lib/SceneInit";
+import { DIM_MATERIAL, useDimColor } from "./lib/dimMaterial";
 import { ESPESSURA, LARGURA_PECA, getSupportRun } from "./Luminaria";
 
 const BOX_MATERIAL = new THREE.MeshStandardMaterial({
@@ -11,7 +12,6 @@ const BOX_MATERIAL = new THREE.MeshStandardMaterial({
 });
 
 const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: 0x1a0a03 });
-const DIM_MATERIAL = new THREE.MeshBasicMaterial({ color: 0x444444 });
 const SOQUETE_MATERIAL = new THREE.MeshStandardMaterial({
   color: 0x8d8880,
   roughness: 0.5,
@@ -68,6 +68,7 @@ function Luminaria3D({ height = 30, depth = 20 }) {
   const sceneRef = useRef(null);
   const modelGroupRef = useRef(null);
   const exportHandlerRef = useRef(null);
+  useDimColor(sceneRef);
 
   useEffect(() => {
     if (sceneRef.current) {
