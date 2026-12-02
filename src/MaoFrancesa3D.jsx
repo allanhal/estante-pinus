@@ -237,6 +237,10 @@ function MaoFrancesa3D({ height = 25, depth = 25 }) {
       lineRadius
     );
 
+    // Centraliza no conjunto com as linhas de medida (que ficam abaixo do
+    // modelo), senão o enquadramento padrão corta as de baixo.
+    new THREE.Box3().setFromObject(modelGroup).getCenter(center);
+
     const fovRad = sceneObject.camera.fov * (Math.PI / 180);
     const aspect = sceneObject.camera.aspect;
     const distForHeight = totalHeight / (2 * Math.tan(fovRad / 2));
