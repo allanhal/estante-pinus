@@ -75,6 +75,9 @@ const Controls = ({
   );
   const [isSummarizing, setIsSummarizing] = useState(false);
   const alturaMinima = getAlturaPrimeiraPrateleira(spacePerShelf, reforcada);
+  // O range anda de 5 em 5 a partir do min: arredondado para múltiplo de 5,
+  // a altura cai em 90, não em 89 (o mínimo da reforçada é 9).
+  const alturaMinimaSlider = Math.ceil(alturaMinima / 5) * 5;
 
   useEffect(() => {
     setShelves(getNumPrateleiras({ height, spacePerShelf, reforcada }));
@@ -186,7 +189,7 @@ const Controls = ({
           </div>
           <input
             type="range"
-            min={alturaMinima}
+            min={alturaMinimaSlider}
             max={maxHeight}
             value={height}
             step={5}
