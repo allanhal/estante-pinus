@@ -19,7 +19,6 @@ import {
   RIPA_ALTURA,
   RIPA_LARGURA,
   calculateBillOfMaterials,
-  getAlturaPrimeiraPrateleira,
   getNumPrateleiras,
 } from "./App";
 import { useEffect, useState } from "react";
@@ -74,10 +73,9 @@ const Controls = ({
     Math.floor(depth / RIPA_LARGURA)
   );
   const [isSummarizing, setIsSummarizing] = useState(false);
-  const alturaMinima = getAlturaPrimeiraPrateleira(spacePerShelf, reforcada);
-  // O range anda de 5 em 5 a partir do min: arredondado para múltiplo de 5,
-  // a altura cai em 90, não em 89 (o mínimo da reforçada é 9).
-  const alturaMinimaSlider = Math.ceil(alturaMinima / 5) * 5;
+  // Mesma altura mínima nas duas estantes; múltiplo de 5 para o range
+  // (que anda de 5 em 5 a partir do min) cair em 90, não em 89.
+  const alturaMinima = 10;
 
   useEffect(() => {
     setShelves(getNumPrateleiras({ height, spacePerShelf, reforcada }));
@@ -189,7 +187,7 @@ const Controls = ({
           </div>
           <input
             type="range"
-            min={alturaMinimaSlider}
+            min={alturaMinima}
             max={maxHeight}
             value={height}
             step={5}
