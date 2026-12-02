@@ -5,7 +5,6 @@ import SceneInit from "./lib/SceneInit";
 import {
   RIPA_ALTURA,
   RIPA_LARGURA,
-  getAlturaPrimeiraPrateleira,
   getNumApoiosCentrais,
 } from "./App";
 
@@ -122,7 +121,9 @@ function Shelf3D({
 
     const numApoiosCentrais = getNumApoiosCentrais(width);
     // Prateleira 0 fica em y = 0; o pé das pernas fica alturaBase abaixo.
-    const alturaBase = getAlturaPrimeiraPrateleira(spacePerShelf, reforcada);
+    // As pernas terminam rente à face de cima das ripas da última prateleira:
+    // a base é o que sobra da altura depois de empilhar as prateleiras.
+    const alturaBase = height - RIPA_ALTURA / 2 - (shelves - 1) * spacePerShelf;
     const apoiosZ = Array.from({ length: numApoiosCentrais }, (_, index) => {
       const i = index + 1;
       return -width / 2 + (width * i) / (numApoiosCentrais + 1);
